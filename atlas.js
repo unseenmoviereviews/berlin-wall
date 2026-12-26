@@ -15,7 +15,7 @@ function asset(k){return 'assets/'+k+(k===41||String(k).startsWith('panels')?'.p
 let charts={},activeChart
 function mountMap(el,key,ids,choose,selected=-1,routeId=-1,quiz=false){
 const [west,south,east,north,W]=areas[key],H=Math.round(W*(north-south)/(east-west)/.608),project=([x,y])=>x>100?[x,y]:[(x-west)*W/(east-west),(north-y)*H/(north-south)]
-let data=routes[routeId],path=data?data[1].map(project):[],pins=path.length?path:ids.map(i=>project(loc[i])),cx=W/2,cy=H/2,scale=1,overlay=0,step=-1,drag,timer
+let data=routes[routeId],path=data?data[1].map(project):[],pins=path.length?path:ids.map(i=>project(Array.isArray(i)?i:loc[i])),cx=W/2,cy=H/2,scale=1,overlay=0,step=-1,drag,timer
 el.innerHTML=`<div class="geo"><div class="paper"><img draggable="false" alt="Картографическая основа Берлина" src="${asset(key)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"></svg></div><div class="markers"></div><div class="bearing">↑ С</div><div class="scale"></div><div class="tools"><button aria-label="Уменьшить">−</button><button aria-label="Увеличить">+</button><button aria-label="Исходный вид">⟲</button></div></div><div class="layers">${['Стена','Оба ограждения','Граница','Без линий'].map((l,j)=>`<button class="small" data-l="${j}">${l}</button>`).join('')}</div><div class="mapnote"></div><div class="route"></div>`
 let area=el.firstChild,paper=area.firstChild,svg=paper.lastChild,holder=area.querySelector('.markers')
 let d=charts[key]??=lines.map(set=>set.map(line=>line.map(project)).filter(line=>line.some(([x,y])=>x>-50&&y>-50&&x<W+50&&y<H+50)).map(line=>'M'+line.map(v=>v.map(z=>z.toFixed(2)).join(',')).join('L')).join(''))
@@ -30,11 +30,12 @@ cx=Math.max(0,Math.min(W,cx));cy=Math.max(0,Math.min(H,cy));paper.style.cssText=
 let taken=[]
 pins.forEach(([x,y],i)=>{let b=buttons[i],u=w/2+(x-cx)*a,v=h/2+(y-cy)*a,U=u,V=v
 for(let k=1;k<100&&taken.some(([x0,y0])=>Math.hypot(x0-U,y0-V)<31);k++){U=u+15*Math.sqrt(k)*Math.cos(2.4*k);V=v+15*Math.sqrt(k)*Math.sin(2.4*k)}
-taken.push([U,V]);b.classList.toggle('chosen',i===selected)
+taken.push([U,V]);b.classList.toggle('chosen',Array.isArray(selected)?selected.includes(i):i===selected)
 b.style.cssText=`left:${U}px;top:${V}px;--len:${Math.hypot(U-u,V-v)}px;--angle:${Math.atan2(v-V,u-U)}rad`})
 let m=(east-west)*67700/(W*a),bar=([10,20,50,100,200,500,1000,2000,5000,10000].filter(n=>n/m<100).pop()||5),label=area.querySelector('.scale');label.style.width=bar/m+'px';label.textContent=bar>=1000?bar/1000+' км':bar+' м'}
 function reset(){
 cx=W/2;cy=H/2;scale=1
+if(Array.isArray(ids[0])&&key!=='berlin'){cx=pins.reduce((s,p)=>s+p[0],0)/pins.length;cy=pins.reduce((s,p)=>s+p[1],0)/pins.length;scale=key==='bridge'?2:key==='train'?1.8:2.55}
 if(path.length&&routeId!==23){cx=pins.reduce((s,p)=>s+p[0],0)/pins.length;cy=pins.reduce((s,p)=>s+p[1],0)/pins.length;scale=routeId===27?1.6:routeId===9?2:routeId===12?2.6:3.4}
 draw()}
 function advance(){follow(step+1);if(step<path.length-1)timer=setTimeout(advance,1350)}
@@ -46,7 +47,14 @@ area.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.cl
 area.onpointermove=e=>{if(!drag)return;let a=paper.clientWidth/W;cx-=(e.clientX-drag[0])/a;cy-=(e.clientY-drag[1])/a;drag=[e.clientX,e.clientY];draw()}
 area.onlostpointercapture=()=>drag=null
 layer(overlay);reset();let ro=new ResizeObserver(draw);ro.observe(area)
-activeChart=i=>{selected=i;draw()};stopScene=()=>{clearInterval(timer);ro.disconnect();activeChart=null;stopScene=()=>{}}
+activeChart=(i,connect=false)=>{
+ selected=i;draw()
+ if(Array.isArray(i)){
+  let seq=i.map(n=>pins[n].join(',')).join(' ')
+  let trace=()=>{svg.querySelector('.trace')?.remove();if(connect&&i.length>1)svg.insertAdjacentHTML('beforeend','<polyline class="trace" fill="none" stroke="#00634f" stroke-width="5" stroke-dasharray="9 4" vector-effect="non-scaling-stroke" points="'+seq+'"/>')}
+  trace();el.querySelectorAll('[data-l]').forEach((b,k)=>b.onclick=()=>{layer(k);trace()})
+ }
+};stopScene=()=>{clearInterval(timer);ro.disconnect();activeChart=null;stopScene=()=>{}}
 }
 function atlas(i=0,k='center'){
 page(`<div class="wrap"><div class="stamp">Историческая география</div><h2>Граница в Берлине</h2><div class="layout"><div class="visual"><div class="tabs"><button class="${k==='center'?'sel':''}" onclick="atlas(0,'center')">Центр</button><button class="${k==='berlin'?'sel':''}" onclick="atlas(0,'berlin')">Весь город</button><button class="${k==='sector'?'sel':''}" onclick="atlas(0,'sector')">Сектора</button></div><div id="citymap"></div><p class="muted">${k!=='sector'?'Перемещайте карту и меняйте масштаб. Уличная сеть показана по современной карте. Слой 1989 г. не воспроизводит расположение отдельных заграждений в начале 1960-х.':'Сектора оккупации Берлина в 1945–1990 гг.'}</p></div><div id="where"></div></div></div>`,1)

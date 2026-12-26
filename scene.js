@@ -92,7 +92,7 @@ case 'tunnel':building(-7,0,5);building(7,0,4);for(let z=-6;z<7;z++)b(0,0,z,.42,
 b(0,-3,6.52,14,1,.1,black);for(let x of [-7,7]){b(x,-3,6.52,.85,3,.12,black);b(x,.03,3,.8,.04,6,ink)}
 for(let x=-7;x<=7;x++)b(x,-2.57,6.61,.58,.1,.06,yellow);runner=b(0,-2.78,6.8,.56,.56,.56,red,ball);if(phase){let d=phase===1?1:-1;for(let x=-5;x<=5;x+=3)for(let i of [-1,1])b(x,-2.63+i*.15,6.7,.55,.14,.08,red,cube,-i*d*.55)}break
 case 'armor':barrier(1,2,1.8);start=boxes.length;b(0,.6,1,2,1.45,4.7,green);for(let x of [-1,1])for(let z of [-.8,.4,1.6,2.8])b(x,.05,z,.99,.5,.99,black,tube).rotation.z=1.57;b(0,1.55,3.36,1.65,.32,.14,black);move=boxes.slice(start);break
-case 'wall':barrier(4);barrier(-5.9,2);wire(-4);tower(-5,-1);b(0,.06,0,20,.04,2,dark);b(0,.07,2.65,20,.04,1.55,0xd5be89);for(let x of [-8,0,8]){cyl(x,0,-2,.12,4.3,black);b(x,4.3,-2,1,.33,.56,cream)}break
+case 'wall':barrier(4);barrier(-5.9,2);wire(-4);tower(-5,-1);b(0,.06,0,20,.04,2,0x6c6760);b(0,.07,2.65,20,.04,1.55,0xd5be89);for(let x of [-8,0,8]){cyl(x,0,-2,.12,4.3,black);b(x,4.3,-2,1,.33,.56,cream)}break
 case 'queue':booth(false);barrier(0,2.7,5);crowd(phase===1?12:34,-5);if(phase===2)human(2,3,1);break;case 'pass':case 'open':booth(kind==='open');if(kind==='open'){barrier(0,2.7,5);crowd(28,-5);crowd(15,2.6)}else for(let i=0;i<6;i++)human(1,1+i*.95,i);break
 case 'flag':building(-5,-4,6,5);building(0,-4,6,5);building(5,-4,6,5);cyl(0,0,-1,.13,9,black);[yellow,red,black].forEach((c,i)=>b(1.75,7+i*.62,-1,3.5,.62,.15,c));crowd(37,.7);break;case 'gate':case 'free':gate();if(kind==='gate')barrier(.5);crowd(23,2.8);break
 case 'balloon':barrier(2);b(0,4,0,6,6.2,6,cream,ball);b(0,2,0,1.1,.86,1.1,dark);for(let i of [-1,1])b(i*.84,2.6,0,.06,2.3,.06,black,cube,-i*.28);building(-7,-3,4);break
@@ -138,14 +138,14 @@ for(let group of idle.values())if(group.length>=4){let inst=new T.InstancedMesh(
 }
 world.add(new T.HemisphereLight(evening?0xcad2ff:0xffebd2,0xe2ac99,evening?1.25:1.72))
 let sun=new T.DirectionalLight(0xffefc2,2.2);sun.color.setHex(evening?0xffb465:0xffdfb4);sun.intensity=evening?2.6:3;sun.position.set(-10,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:.2,far:48});sun.shadow.normalBias=.026;sun.shadow.bias=-.0004;world.add(sun)
-let initial=cut?[.08,.13]:markers?[.54,.55]:kind==='plane'?[.28,.29]:kind==='wall'?[.54,.39]:[.34,.26],angle=initial[0],pitch=initial[1],zoom=1,drag
+let initial=cut?[.08,.13]:markers?[.43,.79]:kind==='plane'?[.28,.29]:kind==='wall'?[.54,.39]:[.34,.26],angle=initial[0],pitch=initial[1],zoom=1,drag
 function draw(){
 let w=el.clientWidth,h=el.clientHeight,aspect=w/h,size=Math.max(10,13/aspect)/zoom
 cam.aspect=aspect;cam.fov=2*Math.atan(Math.max(markers?9:6.4,12/aspect)/33/zoom)*180/Math.PI;let cy=cut?.5:kind==='wall'?3.6:2.6
 cam.position.set(33*Math.sin(angle)*Math.cos(pitch),33*Math.sin(pitch)+cy,33*Math.cos(angle)*Math.cos(pitch));cam.lookAt(0,cy,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
 if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,2));if(view.width!==Math.floor(w*renderer.getPixelRatio())||view.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);renderer.render(world,cam)}
 else software(view,w,h,boxes,cam,T)
-if(markers){let coords=[[-5,7,-1],[5,2.5,4],[3,1,-4],[1,0,0]];el.querySelectorAll('.hot').forEach((a,i)=>{let v=new T.Vector3(...coords[i]).project(cam);a.style.left=50*(1+v.x)+'%';a.style.top=50*(1-v.y)+'%'})}}
+if(markers){let coords=[[-5,7,-1],[5,2.5,4],[4,1,-4],[-1,.16,0]];el.querySelectorAll('.hot').forEach((a,i)=>{let v=new T.Vector3(...coords[i]).project(cam);a.style.left=50*(1+v.x)+'%';a.style.top=50*(1-v.y)+'%'})}}
 redraw=(operation)=>{if(operation==='reset'){angle=initial[0];pitch=initial[1];zoom=1}else if(operation==='+'||operation==='-')zoom=Math.min(2.2,Math.max(.7,zoom+(operation==='+'?.2:-.2)));else angle+=operation;draw()}
 view.onpointerdown=e=>{drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)}
 view.onpointermove=e=>{if(!drag)return;angle-=(e.clientX-drag[0])*.009;pitch=Math.min(1.39,Math.max(.12,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY];draw()}
