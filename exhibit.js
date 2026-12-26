@@ -17,28 +17,47 @@ document.querySelectorAll('#bars button').forEach((b,j)=>b.onclick=()=>draw(j))
 document.querySelectorAll('#cargo .row button').forEach((b,j)=>{b.classList.toggle('sel',j===measure);b.onclick=()=>{measure=j;draw(i)}})
 document.querySelector('#metrics').innerHTML=`<div>${fmt(ton)}<small>тонн груза</small></div><div>${fmt(flights[n])}<small>рейсов</small></div><div>${(ton/flights[n]).toFixed(2).replace('.',',')}<small>тонн за рейс</small></div>`}
 draw(i)}
-const stepsFor=i=>[11,15].includes(i)?['Прокладка','Эвакуация']:[26,27].includes(i)?['18:53','20:30','21:20','23:30']:['Август 1961','1962','1975–1989','1990']
-function stepLabels(){return stepsFor(at)}
+function stage(step){
+let i=at,tunnel=[11,15].includes(i),night=[26,27].includes(i)
+let labels=tunnel?['Прокладка тоннеля','Путь беглецов']:night?['18:53','Вечер','Около 21:20','Около 23:30']:['Август 1961','Ноябрь 1961','1977','1990']
+let data=tunnel?[
+ 'Работы начинали на западе города. Грунт можно было выносить без ведома властей ГДР.',
+ 'Люди спускались под землю в Восточном Берлине и выходили на западной стороне улицы.'
+]:night?[
+ 'На пресс-конференции Гюнтер Шабовски заявил, что новые правила выезда вступают в силу немедленно.',
+ 'После сообщений в новостях жители Восточного Берлина стали собираться у переходов. Сотрудники КПП запрашивали указания.',
+ 'На Борнхольмер-штрассе начали пропускать отдельных граждан. Отметки в паспортах фактически лишали их права вернуться.',
+ 'На Борнхольмер-штрассе прекратили паспортные проверки. Люди прошли по мосту Бёзебрюкке в Веддинг.'
+]:[
+ 'С 13 августа силы ГДР перекрывали улицы и устанавливали проволочные заграждения.',
+ 'Вслед за временными заграждениями на границе появились участки каменной стены.',
+ 'К середине 1970-х годов между двумя линиями ограждений проходили патрульные дороги. Состав сооружений зависел от участка.',
+ '13 июня на Бернауэр-штрассе начался официальный демонтаж стены.'
+]
+let j=timelineOrder.indexOf(tunnel?i:night?(step===0?26:27):29)
+let art=`<div class="stepArt" style="background-image:url('${asset('panels'+Math.floor(j/6))}');background-position:${j%2*100}% ${Math.floor(j%6/2)*50}%"><span>Реконструкция</span></div>`
+let pic=night&&step===0?144:!night&&!tunnel?[42,28,46][step]:null
+let route=tunnel?`<div class="digRoute"><span>Запад<br><b>${routes[i][4]}</b></span><strong>${step?'←':'→'}</strong><span>Восток<br><b>${routes[i][2]}</b></span></div>`:''
+document.querySelector('#stages').innerHTML=`<div class="row">${labels.map((l,j)=>`<button class="small ${step===j?'sel':''}" onclick="stage(${j})">${l}</button>`).join('')}</div>${pic!=null?photo(pic):art}${route}<div class="caption" aria-live="polite">${data[step]}</div>`
+}
 function story(i,t='',scroll=true){
 let s=stories[i];if(!s)return;cursor=at=last=i;if(!read.includes(i))read.push(i);try{localStorage.berlinRead=JSON.stringify(read);localStorage.berlinLast=i}catch{}
 let tabs={}
 if(i===1)tabs.air='Воздушный мост'
 if([26,27].includes(i))tabs.steps='9 ноября'
 if(routes[i])tabs.map='Маршрут'
-if([5,18,29].includes(i))tabs.steps='Этапы строительства'
-if([11,15].includes(i))tabs.steps='Разрез тоннеля'
+if([5,18,29].includes(i))tabs.steps='Изменения границы'
+if([11,15].includes(i))tabs.steps='Направление движения'
 if(photosByStory[i])tabs.pic=[0,2].includes(i)?'Сектора':i===29?'Сравнение':'Фотографии'
-if(!tabs.steps&&i!==1)tabs.model='3D-модель'
-if(!Object.keys(tabs).length||[16,19,21,24,25,30,32].includes(i))tabs.model='3D-модель'
 tabs.video='▶ Видео';if(!tabs.map)tabs.map='На карте'
 if(!(t in tabs))t=Object.keys(tabs)[0]
-let panel=t==='video'?videoBox(i):t==='pic'?'<div id="gallery"></div>':t==='map'?'<div id="citymap"></div>':frame()+`<div class="caption"><div id="hint">${hints[s.scene]||places[s.p]}</div>${t==='steps'?`<div class="row">${stepLabels().map((l,j)=>`<button class="small" onclick="stage(${j})">${l}</button>`).join('')}</div>`:''}<div class="meta">Условная реконструкция · Вращайте модель</div></div>`+(t==='air'?'<div id="cargo" class="box"></div>':'')
+let panel=t==='video'?videoBox(i):t==='pic'?'<div id="gallery"></div>':t==='map'?'<div id="citymap"></div>':t==='steps'?'<div id="stages"></div>':'<div id="cargo" class="box"></div>'
 let j=timelineOrder.indexOf(i)
 page(`<div class="wrap"><div class="between"><button class="meta" onclick="catalog(${i},escapeMode)">← К событиям</button><span class="meta">${chapters[s.c]} · ${num(j+1)} / 33</span></div><progress value="${j+1}" max="33"></progress>
 <div class="layout lesson" style="margin-top:20px"><div class="visual ${t==='air'?'air':''}"><div class="tabs">${Object.entries(tabs).map(([k,l])=>`<button class="${k===t?'sel':''}" onclick="story(${i},'${k}',false)">${l}</button>`).join('')}</div>${panel}${t==='map'?`<p class="muted">${places[s.p]} · Современная карта. ${routes[i]?'Положение точек реконструировано приблизительно. Цифры показывают последовательность.':''}</p>`:''}</div>
 <article><div class="stamp">${s.date}</div><h2>${s.title}</h2><p>${s.lead}</p><p>${s.body}</p><p>${s.end}</p>${challenges[i]?`<div class="box essay"><div class="meta">Вопрос для анализа</div><p>${challenges[i][0]}</p><details><summary>Сопоставить выводы</summary>${challenges[i][1]}</details></div>`:''}</article></div>
 <div class="between foot">${btn('← Назад',j?'story('+timelineOrder[j-1]+')':'home()')}${btn(j===32?'К тесту →':'Далее →',j===32?'testIntro()':'story('+timelineOrder[j+1]+')',true)}</div></div>`,0,scroll)
-if(t==='video')return;if(t==='map')episodeMap(i);else if(t==='pic')gallery(i);else if(t==='steps')stage(i===29||i===27?3:i===18?2:0);else{model(s.scene);if(t==='air')airlift()}}
+if(t==='video')return;if(t==='map')episodeMap(i);else if(t==='pic')gallery(i);else if(t==='steps')stage(i===29||i===27?3:i===18?2:0);else if(t==='air')airlift()}
 
 const challenges={
 0:['Каким образом географическое положение Берлина ограничивало возможности западных держав?','Право военного присутствия в городе не обеспечивало независимого наземного сообщения с западными зонами. Положение коммуникаций стало решающим в 1948 году.'],

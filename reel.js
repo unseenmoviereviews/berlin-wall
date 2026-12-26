@@ -14,8 +14,8 @@ return `<section class="slide" data-id="${id}" aria-label="${j+1} из ${n}" sty
 <h2>${s.title}</h2>
 <p>${s.lead}</p>
 <div class="slidebuttons"><button class="btn primary" data-go="read">Изучить событие <b>↗</b></button>
-<button class="btn" data-go="${escape?'map':id===1?'air':[11,15,18,26,27,29,5].includes(id)?'steps':'model'}">${escape?'Маршрут':'3D-сцена'}</button>
-${!escape&&routes[id]?'<button class="btn routebtn" data-go="map">Маршрут</button>':''}<button class="btn video-short" data-go="video" aria-label="Видео на YouTube">▶ Видео</button></div></div>
+<button class="btn" data-go="map">${routes[id]?'Маршрут':'Карта'}</button>
+<button class="btn video-short" data-go="video" aria-label="Видео на YouTube">▶ Видео</button></div></div>
 </section>`}).join('')}</div>
 <div class="belt"><button class="swipe" id="before" aria-label="Предыдущее событие">←</button><div class="position"><span id="ordinal"></span><div id="rail"></div><span>${num(n)}</span></div><span class="instruction">${escape?'Побеги · ':''}Перетаскивайте события влево или вправо</span><button class="swipe" id="after" aria-label="Следующее событие">→</button></div></div>`,escape?2:0)
 let box=document.querySelector('.reel'),slides=Array.from(box.children),before=document.querySelector('#before'),after=document.querySelector('#after'),stride=()=>slides[1].offsetLeft-slides[0].offsetLeft,drag=null,guard=0,frameID
@@ -39,6 +39,3 @@ let key=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(
 document.addEventListener('keydown',key);go(pos,false)
 let ro=new ResizeObserver(()=>go(pos,false));ro.observe(box)
 stopScene=()=>{cancelAnimationFrame(frameID);box.onscroll=null;ro.disconnect();document.removeEventListener('keydown',key);stopScene=()=>{}}}
-
-
-
