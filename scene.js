@@ -1,7 +1,7 @@
 let renderer,stopScene=()=>{},redraw=()=>{}
 function model(kind,markers=false,phase=0){
 stopScene()
-const T=THREE,world=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.15,175),el=document.querySelector('.frame'),canvas=document.createElement('canvas')
+const T=THREE,world=new T.Scene(),cam=new T.PerspectiveCamera(40,1,16,175),el=document.querySelector('.frame'),canvas=document.createElement('canvas')
 if(renderer===undefined){try{renderer=canvas.getContext('webgl2',{alpha:true,antialias:true})?new T.WebGLRenderer({canvas,alpha:true,antialias:true}):null}catch{renderer=null}}
 let view=renderer?.domElement||canvas;el.prepend(view)
 const black=0x251e22,grey=0xa69b8c,cream=0xf1c998,red=0xee3823,green=0x536640,dark=0x254236,white=0xd4dbc1,yellow=0xe3b95c,blue=0x537779,ink=0x12251e,colors=[green,red,cream,blue,dark,yellow],boxes=[],mats={},cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(.5,.5,1,16),ball=new T.SphereGeometry(.5,16,12)
@@ -67,10 +67,16 @@ case 'plane':
 b(0,.06,1,20,.1,5,black);for(let x=-9;x<10;x+=2)b(x,.17,1,1,.04,.14,white)
 for(let x=-9;x<10;x+=1.5){cyl(x,.02,3.6,.16,.14,yellow);cyl(x,.02,-1.6,.16,.14,yellow)}
 for(let x of [-6,6]){b(x,0,-4,5,1.7,3,grey);b(x,1.7,-4,5.2,.24,3.1,dark);b(x,.5,-2.46,4,.78,.1,black)}
-tower(0,-4.6);b(-2,.06,5.3,3,.6,1.5,green);b(-3,.66,5.3,1,1,1.45,green)
+tower(0,-4.6)
+b(-2.1,.31,5.3,3.5,.35,1.5,green);b(-3.27,.66,5.3,1.15,1,1.45,green)
+b(-3.27,1.01,5.3,1.17,.49,1.47,ink);b(-3.27,1.51,5.3,1.22,.15,1.53,dark);b(-4.03,.48,5.3,.63,.48,1.41,green)
+for(let z of [4.56,6.04]){
+ b(-3.65,.9,z,.08,.68,.05,green);b(-2.89,.9,z,.08,.68,.05,green);b(-1.51,.66,z,2.3,.25,.07,dark)
+ for(let x of [-3.49,-1.03]){b(x,.21,z,.65,.23,.65,black,tube).rotation.x=Math.PI/2;b(x,.26,z,.31,.13,.31,grey,tube).rotation.x=Math.PI/2}
+}
 shadow=b(0,.19,1,7,.02,1.3,ink,ball);start=boxes.length
 b(0,2,1,8.3,1.21,1.31,white,ball);b(0,2.43,1,1.65,.21,10,grey);b(-3.4,2.65,1,1.14,1.41,.17,white,cube,.3);b(-3.4,2.7,1,1.3,.11,3.5,white);b(2.93,2.61,1,.78,.34,.9,black)
-for(let z of [-2.45,-.65,2.65,4.45]){b(.28,2.12,z,1.74,.77,.72,dark,ball);prop.push(b(1.18,1.65,z,.08,1.7,.08,black))}
+for(let z of [-2.45,-.65,2.65,4.45]){b(.28,2.12,z,1.74,.77,.72,dark,ball);prop.push(b(1.18,1.9,z,.08,1.2,.08,black))}
 for(let i=-2;i<=2;i++){b(i*.8,2.67,1.59,.25,.21,.09,black);b(i*.8,2.67,.41,.25,.21,.09,black)}
 for(let z of [.23,1.77]){b(0,1.55,z,.1,.82,.1,grey);b(0,1.25,z,.55,.23,.55,black,tube).rotation.x=Math.PI/2}
 move=boxes.slice(start);for(let j=0;j<3;j++)load.push(b(j*.82-2.4,.68,5.3,.76,.7,.86,yellow));break
@@ -104,10 +110,22 @@ world.fog=new T.Fog(evening?0x674857:0xf2b175,39,70)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 if(!cut){
 b(0,-.27,0,110,.19,110,0x655a51)
+function facade(col,floors){
+let mat=fabric(col),g=mat.map.image.getContext('2d'),h=128/floors
+for(let r=0;r<floors;r++){
+g.fillStyle='#43322c80';g.fillRect(0,h*r,128,2)
+for(let s=0;s<5;s++){
+let x=7+s*25,y=h*(r+.21)
+g.fillStyle='#e0c3a2';g.fillRect(x-2,y-1,17,h*.61)
+g.fillStyle=evening&&(s*3+r*4+floors)%5<2?'#fac479':'#443f40'
+g.fillRect(x,y,13,h*.54);g.fillStyle='#817160';g.fillRect(x+6,y,1,h*.54);g.fillRect(x,y+h*.16,13,1)
+}}
+return mat}
 for(let j=0;j<29;j++){
 let u=j*6.283/29,h=3+(j*7%11)*.65,x=Math.cos(u)*26,z=Math.sin(u)*26
-b(x,0,z,5.45,h,5.56,j%3?0xb49880:0x836e5c);b(x,h,z,5.75,.34,5.8,black)
-for(let k=1;k<h-.7;k+=1.45){b(x,k,z,5.51,.66,5.62,evening&&j%4===0?yellow:0x504544)}
+let floors=Math.round(h/1.6),key='house'+floors+'-'+(j%3===0)
+mats[key]??=facade(j%3?0xb49880:0x836e5c,floors)
+b(x,0,z,5.45,h,5.56,key);b(x,h,z,5.75,.34,5.8,black)
 }
 if(!['plane','tunnel','metro','concert','rock','press','speech','gate','free'].includes(kind)){
 for(let x of [-8.8,8.8]){cyl(x,0,4.75,.082,4.28,black);b(x,4.21,4.4,.09,.09,.88,black);b(x,4.14,4,.3,.14,.58,cream)}
@@ -140,8 +158,8 @@ el.after(controls);let [toggle,range,status]=controls.children
 function change(p){
 pos=p;range.value=Math.round(p*1000);let label='',clamp=t=>Math.max(0,Math.min(1,t))
 if(kind==='plane'){
-let t=clamp(p/.7),x=-10+12*(1-(1-t)**2),y=4.8*(1-clamp(t/.52))**2
-move.forEach((m,j)=>{m.position.copy(base[j]);m.position.x+=x;m.position.y+=y-1.04})
+let t=clamp(p/.7),x=-7.5+9.5*(1-(1-t)**2),y=4.35*(1-clamp(t/.52))**2
+move.forEach((m,j)=>{m.position.copy(base[j]);m.position.x+=x;m.position.y+=y-.92})
 prop.forEach(m=>m.rotation.x=96*t);shadow.position.x=x
 load.forEach((m,j)=>{let f=clamp((p-.7-j*.085)/.11);m.visible=f>0;m.position.z=1+4.3*f;m.position.x=1+(j*.82-3.4)*f;m.position.y=1.24+Math.sin(f*Math.PI)*.6-.21*f})
 label=p<.364?'Снижение':p<.7?'Пробег':'Разгрузка'

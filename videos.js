@@ -37,6 +37,7 @@ function videoBox(i){
 let id=movieIds[i],j=timelineOrder.indexOf(i)
 return `<div class="screen"><button aria-label="Воспроизвести видео" style="--scene:url('${asset('panels'+Math.floor(j/6))}');--sx:${j%2*100}%;--sy:${Math.floor(j%6/2)*50}%" onclick="playFilm(this,${i})"><span>▶</span></button></div><div class="caption"><div class="meta">YouTube · ${channels[i]}</div><p>${captions[i]}</p><a href="https://www.youtube.com/watch?v=${id}" rel="noopener" target="_blank">Открыть на YouTube ↗</a></div>`}
 function playFilm(btn,i){
+if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+movieIds[i],'_blank','noopener');return}
 let frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+movieIds[i]+'?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=ru';frame.title=captions[i];frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';btn.replaceWith(frame)}
 
 
